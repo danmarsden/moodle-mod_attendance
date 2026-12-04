@@ -748,10 +748,15 @@ class mod_attendance_structure {
         }
 
         // Update the session to show that a register has been taken, or staff may overwrite records.
+        // Only write the changed fields: get_session_info() returns the description prepared for display.
         $session = $this->get_session_info($mformdata->sessid);
         $session->lasttaken = $now;
         $session->lasttakenby = $USER->id;
-        $DB->update_record('attendance_sessions', $session);
+        $DB->update_record('attendance_sessions', (object) [
+            'id' => $session->id,
+            'lasttaken' => $session->lasttaken,
+            'lasttakenby' => $session->lasttakenby,
+        ]);
 
         // Update the users grade.
         $this->update_users_grade([$USER->id]);
@@ -846,11 +851,17 @@ class mod_attendance_structure {
             }
         }
 
+        // Only write the changed fields: get_session_info() returns the description prepared for display
+        // (default text for an empty one, rewritten file URLs), which must not be saved back.
         $session = $this->get_session_info($this->pageparams->sessionid);
         $session->lasttaken = time();
         $session->lasttakenby = $USER->id;
 
-        $DB->update_record('attendance_sessions', $session);
+        $DB->update_record('attendance_sessions', (object) [
+            'id' => $session->id,
+            'lasttaken' => $session->lasttaken,
+            'lasttakenby' => $session->lasttakenby,
+        ]);
 
         if ($this->grade != 0) {
             $this->update_users_grade(array_keys($sesslog));
