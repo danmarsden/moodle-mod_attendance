@@ -138,6 +138,66 @@ final class structure_test extends advanced_testcase {
     }
 
     /**
+     * Taking attendance must leave the stored session description as it was.
+     *
+     * @covers ::save_log
+     * @dataProvider save_log_description_provider
+     * @param string $description The description stored before attendance is taken.
+     */
+    public function test_save_log_keeps_stored_description(string $description): void {
+        global $DB;
+
+        [, $course, $cm, $attrecord] = $this->create_attendance_structure(0);
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+
+        $sessionid = $DB->insert_record('attendance_sessions', (object) [
+            'attendanceid' => $attrecord->id,
+            'sessdate' => time(),
+            'duration' => 3600,
+            'description' => $description,
+            'descriptionformat' => FORMAT_HTML,
+        ]);
+        $statusid = $DB->get_field_select(
+            'attendance_statuses',
+            'MIN(id)',
+            'attendanceid = ? AND deleted = 0',
+            [$attrecord->id]
+        );
+
+        $pageparams = (object) ['sessionid' => $sessionid, 'grouptype' => 0];
+        $attendance = new \mod_attendance_structure($attrecord, $cm, $course, null, $pageparams);
+        $attendance->save_log([
+            $student->id => (object) [
+                'studentid' => $student->id,
+                'sessionid' => $sessionid,
+                'statusid' => $statusid,
+                'statusset' => (string) $statusid,
+                'remarks' => '',
+                'timetaken' => time(),
+                'takenby' => get_admin()->id,
+            ],
+        ]);
+
+        $session = $DB->get_record('attendance_sessions', ['id' => $sessionid], '*', MUST_EXIST);
+        $this->assertSame($description, $session->description);
+        $this->assertNotEmpty($session->lasttaken);
+        $this->assertEquals(get_admin()->id, $session->lasttakenby);
+        $this->assertTrue($DB->record_exists('attendance_log', ['sessionid' => $sessionid, 'studentid' => $student->id]));
+    }
+
+    /**
+     * Stored descriptions that taking attendance must not change.
+     *
+     * @return array
+     */
+    public static function save_log_description_provider(): array {
+        return [
+            'empty description' => [''],
+            'description with an embedded file' => ['<p><img src="@@PLUGINFILE@@/photo.png" alt="Room"></p>'],
+        ];
+    }
+
+    /**
      * Create a course attendance activity and return structure with base records.
      *
      * @param int $grade
