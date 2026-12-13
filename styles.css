@@ -92,18 +92,26 @@
 }
 
 .path-mod-attendance .takecontrols {
-    margin: 0 auto 20px auto;
-    width: 800px;
+    margin: 0 0 20px 0;
+    max-width: 100%;
 }
 .path-mod-attendance .takecontrols table {
-    margin: 0 auto;
+    margin: 0;
+    width: 100%;
+}
+.path-mod-attendance .takecontrols tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
 }
 .path-mod-attendance .takecontrols .c0 {
     text-align: left;
-    width: 500px;
+    flex: 1 1 20rem;
 }
 .path-mod-attendance .takecontrols .c1 {
     text-align: right;
+    flex: 0 1 auto;
 }
 
 .path-mod-attendance .inline,
