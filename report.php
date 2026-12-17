@@ -94,4 +94,5 @@ $event->trigger();
 echo $output->header();
 echo $output->render($filtercontrols);
 echo $output->render($reportdata);
+echo $output->render($filtercontrols);
 echo $output->footer();
