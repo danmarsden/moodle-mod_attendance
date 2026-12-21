@@ -126,6 +126,21 @@ class renderer extends plugin_renderer_base {
     }
 
     /**
+     * Render only pagination controls for the attendance report.
+     *
+     * @param filter_controls $fcontrols Filter controls data.
+     * @return string HTML for pagination controls.
+     */
+    public function render_attendance_paging_only(filter_controls $fcontrols) {
+        $pagingcontrols = $this->render_paging_controls($fcontrols);
+
+        return html_writer::div(
+            $pagingcontrols,
+            'd-flex justify-content-end mt-3'
+        );
+    }
+
+    /**
      * Render paging controls.
      *
      * @param filter_controls $fcontrols

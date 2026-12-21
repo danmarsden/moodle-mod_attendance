@@ -94,5 +94,5 @@ $event->trigger();
 echo $output->header();
 echo $output->render($filtercontrols);
 echo $output->render($reportdata);
-echo $output->render($filtercontrols);
+echo $output->render_attendance_paging_only($filtercontrols);
 echo $output->footer();
