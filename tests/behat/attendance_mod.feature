@@ -125,7 +125,13 @@ Feature: Teachers and Students can record session attendance
 
   @javascript
   Scenario: Teachers can view below % report and send a message
-    Given I am on the "Attendance" "mod_attendance > View" page logged in as "teacher1"
+    Given the following "users" exist:
+      | username | firstname | lastname | email            | maildisplay |
+      | student2 | Jo        | Student  | student2@asd.com | 0           |
+    And the following "course enrolments" exist:
+      | course | user     | role    | timestart     |
+      | C1     | student2 | student | ##yesterday## |
+    And I am on the "Attendance" "mod_attendance > View" page logged in as "teacher1"
     And I click on "Add session" "button"
     And I set the following fields to these values:
       | id_sestime_starthour | 01 |
@@ -137,6 +143,9 @@ Feature: Teachers and Students can record session attendance
     And I click on "Send a message" "button"
     And I should see "Message body"
     And I should see "student1@asd.com"
+    And I should see "Hidden" in the "Jo Student" "table_row"
+    And I should not see "student2@asd.com"
+    And I should not see "[[emaildisplayhidden]]"
     And I am on "Course 1" course homepage
     And I navigate to "Reports" in current page administration
     And I click on "Logs" "link"
